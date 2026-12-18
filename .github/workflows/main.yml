@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GO_VERSION: "stable"
-      GOLANGCI_LINT_VERSION: v2.13.2
+      GOLANGCI_LINT_VERSION: v2.16.0
       CGO_ENABLED: 0
 
     steps:
@@ -43,9 +43,12 @@ jobs:
           git diff --exit-code go.mod
           git diff --exit-code go.sum
 
+      # Build from source so golangci-lint uses the same Go toolchain as the code
+      # being linted; prebuilt binaries can lag behind "stable" Go patch releases
+      # and fail to read newer stdlib export data.
       - name: Install golangci-lint ${{ env.GOLANGCI_LINT_VERSION }}
         run: |
-          curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b $(go env GOPATH)/bin ${GOLANGCI_LINT_VERSION}
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION}
           golangci-lint --version
 
       - name: Lint
